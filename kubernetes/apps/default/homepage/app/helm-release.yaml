@@ -46,7 +46,7 @@ spec:
             #       name: homepage-env
             image:
               repository: ghcr.io/gethomepage/homepage
-              tag: v2.5.0@sha256:57c4a0531937889c0b968b120fe9c2560bbe036b5c9e18c49a9e2479de9975d1
+              tag: v2.9.1@sha256:62d91aa40aaa6ce04facb0d378d683f0b1e1b55c5d529153ecf589d87e5fd35e
             probes:
               startup:
                 enabled: true
