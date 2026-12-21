@@ -159,9 +159,13 @@ spec:
           reclaimPolicy: Delete
           allowVolumeExpansion: true
           volumeBindingMode: Immediate
+          mountOptions:
+            - discard
           parameters:
             imageFormat: "2"
-            imageFeatures: layering
+            # fast-diff/object-map beschleunigen Snapshot-Diffs (volsync).
+            # Gilt nur fuer neu provisionierte Volumes.
+            imageFeatures: layering,fast-diff,object-map,deep-flatten,exclusive-lock
             csi.storage.k8s.io/provisioner-secret-name: rook-csi-rbd-provisioner
             csi.storage.k8s.io/provisioner-secret-namespace: rook-ceph
             csi.storage.k8s.io/controller-expand-secret-name: rook-csi-rbd-provisioner
@@ -219,6 +223,9 @@ spec:
             csi.storage.k8s.io/node-stage-secret-name: rook-csi-cephfs-node
             csi.storage.k8s.io/node-stage-secret-namespace: rook-ceph
             csi.storage.k8s.io/fstype: ext4
+            # Der Talos-Kernel (6.18.48-talos) bringt kein ceph-Kernelmodul mit;
+            # ceph-fuse erzwingen, damit CephFS-Mounts ohne das Modul funktionieren.
+            mounter: fuse
     cephFileSystemVolumeSnapshotClass:
       enabled: true
       name: csi-ceph-filesystem
