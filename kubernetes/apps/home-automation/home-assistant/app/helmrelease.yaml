@@ -19,7 +19,19 @@ spec:
       home-assistant:
         annotations:
           reloader.stakater.com/auto: "true"
+        # RWO-Volume + statische Multus-IP: alter Pod muss weg sein, bevor der neue startet
+        strategy: Recreate
         pod:
+          # Standard sind 300s -- so lange bleibt der Pod sonst auf einer toten Node liegen
+          tolerations:
+            - key: node.kubernetes.io/not-ready
+              operator: Exists
+              effect: NoExecute
+              tolerationSeconds: 30
+            - key: node.kubernetes.io/unreachable
+              operator: Exists
+              effect: NoExecute
+              tolerationSeconds: 30
           annotations:
             k8s.v1.cni.cncf.io/networks: |-
               [{

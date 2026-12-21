@@ -14,9 +14,21 @@ spec:
       zigbee2mqtt:
         annotations:
           reloader.stakater.com/auto: "true"
+        # RWO-Volume: alter Pod muss weg sein, bevor der neue das Volume bekommt
+        strategy: Recreate
         pod:
         # nodeSelector:
         #    feature.node.kubernetes.io/usb-ff_10c4_ea60.present: "true"
+          # Standard sind 300s -- so lange bleibt der Pod sonst auf einer toten Node liegen
+          tolerations:
+            - key: node.kubernetes.io/not-ready
+              operator: Exists
+              effect: NoExecute
+              tolerationSeconds: 30
+            - key: node.kubernetes.io/unreachable
+              operator: Exists
+              effect: NoExecute
+              tolerationSeconds: 30
           securityContext:
             runAsUser: 1000
             runAsGroup: 1000
